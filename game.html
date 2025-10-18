@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>進階學習遊戲</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #111827;
+        --muted: #6b7280;
+        --text: #e5e7eb;
+        --accent: #22c55e;
+        --accent-2: #60a5fa;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --shadow: rgba(0, 0, 0, 0.3);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: linear-gradient(180deg, #0b1024, #0f172a 40%);
+        color: var(--text);
+      }
+      a { color: var(--accent-2); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .container {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 24px 16px 56px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .breadcrumbs { font-size: 14px; color: var(--muted); }
+      .title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+      }
+      .card {
+        background: linear-gradient(180deg, #0f172a, #0b1024);
+        border: 1px solid #1f2937;
+        box-shadow: 0 10px 30px var(--shadow);
+        border-radius: 14px;
+        padding: 18px;
+      }
+      .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .spacer { height: 12px; }
+      .muted { color: var(--muted); }
+
+      .pillbar { display: flex; gap: 8px; flex-wrap: wrap; }
+      .pill {
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #111827;
+        border: 1px solid #1f2937;
+        font-size: 12px;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pill .dot { width: 8px; height: 8px; border-radius: 999px; background: #374151; }
+      .pill.active { color: #fff; border-color: #334155; }
+      .pill.active .dot { background: var(--accent-2); }
+      .pill.done { color: #bde6c9; border-color: #14532d; background: #062e12; }
+      .pill.done .dot { background: var(--accent); }
+      .pill.locked { opacity: 0.5; }
+
+      .meter { position: relative; height: 12px; background: #0b1024; border: 1px solid #1f2937; border-radius: 999px; overflow: hidden; }
+      .meter > .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: linear-gradient(90deg, var(--accent-2), #2dd4bf); transition: width 220ms ease; }
+
+      .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .btn {
+        appearance: none;
+        border: 1px solid #374151;
+        background: #0b1229;
+        color: #e5e7eb;
+        padding: 10px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.05s ease, background 0.2s ease, border-color 0.2s ease;
+      }
+      .btn:hover { background: #0f1a3b; border-color: #4b5563; }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: #0a2332; border-color: #1d4ed8; }
+      .btn.primary:hover { background: #0b2a3f; }
+      .btn.danger { background: #2a0f14; border-color: #7f1d1d; }
+      .btn.danger:hover { background: #3a1116; }
+      .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+      .question {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 6px 0 10px;
+      }
+      .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+      .choice {
+        padding: 12px 14px;
+        background: #0c132b;
+        border: 1px solid #1f2937;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .choice:hover { background: #101a3b; border-color: #334155; }
+      .choice.selected { outline: 2px solid #60a5fa; }
+      .choice.correct { background: #052816; border-color: #14532d; }
+      .choice.incorrect { background: #2a0f14; border-color: #7f1d1d; }
+
+      .feedback { min-height: 22px; font-size: 14px; }
+      .feedback.good { color: #86efac; }
+      .feedback.bad { color: #fca5a5; }
+
+      .center { text-align: center; }
+      .hidden { display: none; }
+    </style>
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div class="breadcrumbs"><a href="index.html">← 返回主頁</a></div>
+        <div class="title">進階學習遊戲</div>
+        <div id="score" class="muted">得分：0</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content: space-between; align-items: center;">
+          <div class="pillbar" id="stage-pills" aria-live="polite"></div>
+          <div class="controls">
+            <button id="start-btn" class="btn primary">開始 / 繼續</button>
+            <button id="reset-btn" class="btn danger">重設進度</button>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="meter"><div id="overall-progress" class="fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div id="screen-start" class="card">
+        <div class="center muted">按「開始 / 繼續」進入第一關。完成一關後自動解鎖下一關。</div>
+      </div>
+
+      <div id="screen-game" class="card hidden">
+        <div id="stage-title" class="muted">第 1 關</div>
+        <div id="question-text" class="question">題目</div>
+        <div id="choices" class="choices"></div>
+        <div class="spacer"></div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+        <div class="spacer"></div>
+        <div class="row" style="justify-content: space-between; align-items: center;">
+          <div style="min-width: 180px;" class="muted" id="stage-progress-label">進度 0 / 0</div>
+          <div class="row">
+            <button id="next-btn" class="btn" disabled>下一題</button>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="meter"><div id="stage-progress" class="fill" style="width:0%"></div></div>
+      </div>
+
+      <div id="screen-finish" class="card hidden center">
+        <div style="font-size: 24px; font-weight: 800;">全部完成！🎉</div>
+        <div class="spacer"></div>
+        <div class="muted">恭喜完成所有關卡。你可以重設進度再挑戰一次。</div>
+        <div class="spacer"></div>
+        <button id="restart-btn" class="btn primary">重新開始</button>
+      </div>
+    </div>
+  </body>
+</html>
