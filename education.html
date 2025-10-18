@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Education Programme Builder</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --primary: #3b82f6;
+      --primary-600: #2563eb;
+      --danger: #ef4444;
+      --border: #1f2937;
+      --card: #0b1220;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, #0b1220, #0a0f1c 40%, #05070d 100%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 22px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, .ghost-btn {
+      background: linear-gradient(180deg, var(--primary), var(--primary-600));
+      border: 1px solid rgba(255,255,255,0.12);
+      color: white;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.05s ease, filter 0.2s ease;
+    }
+    .ghost-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .danger-btn {
+      background: linear-gradient(180deg, #ef4444, #dc2626);
+    }
+    button:hover { filter: brightness(1.05); }
+    button:active { transform: translateY(1px); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+    .panel h2 {
+      font-size: 16px;
+      margin: 0 0 10px 0;
+      color: #f8fafc;
+    }
+
+    .row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+    .row label { color: var(--muted); font-size: 13px; padding-top: 8px; }
+
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+
+    .inline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .card .title-row { display: flex; align-items: center; gap: 10px; }
+    .card .title-row .grow { flex: 1; }
+
+    .muted { color: var(--muted); }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .stat .num { font-size: 18px; font-weight: 800; }
+    .stat .lbl { font-size: 12px; color: var(--muted); }
+
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    .small { font-size: 12px; }
+    .spacer { height: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Education Programme Builder</h1>
+      <div class="toolbar">
+        <button id="btn-export">Export JSON</button>
+        <button id="btn-import" class="ghost-btn">Import JSON</button>
+        <input id="file-input" type="file" accept="application/json" style="display:none" />
+        <button id="btn-clear" class="danger-btn">Clear All</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Programme</h2>
+        <div class="row">
+          <label for="programme-title">Title</label>
+          <input id="programme-title" type="text" placeholder="e.g. Full-Stack Web Development" />
+        </div>
+        <div class="row">
+          <label for="programme-description">Description</label>
+          <textarea id="programme-description" placeholder="High-level overview and intended outcomes..."></textarea>
+        </div>
+        <div class="inline">
+          <button id="btn-add-course">+ Add Course</button>
+          <span class="muted small">Autosaves locally</span>
+        </div>
+        <div class="divider"></div>
+        <div id="courses-container"></div>
+      </section>
+
+      <aside class="panel">
+        <h2>Summary</h2>
+        <div class="stats" id="stats"></div>
+        <div class="spacer"></div>
+        <div class="muted small">Tip: Click Export to download a portable JSON definition you can share or re-import later.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'education_programme_v1';
+
+    const state = {
+      programme: {
+        id: generateId('programme'),
+        title: '',
+        description: '',
+        courses: []
+      }
+    };
+
+    function generateId(prefix) {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.programme));
+      } catch (e) {
+        console.warn('Save failed', e);
+      }
+      renderStats();
+    }
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        // Basic shape guard
+        if (!Array.isArray(parsed.courses)) parsed.courses = [];
+        state.programme = Object.assign({ id: generateId('programme'), title: '', description: '', courses: [] }, parsed);
+      } catch (e) {
+        console.warn('Load failed', e);
+      }
+    }
+
+    function computeStats() {
+      let numCourses = state.programme.courses.length;
+      let numModules = 0;
+      let numLessons = 0;
+      let totalMinutes = 0;
+      for (const course of state.programme.courses) {
+        if (Array.isArray(course.modules)) {
+          numModules += course.modules.length;
+          for (const module of course.modules) {
+            if (Array.isArray(module.lessons)) {
+              numLessons += module.lessons.length;
+              for (const lesson of module.lessons) {
+                const minutes = Number(lesson.durationMinutes || 0) || 0;
+                totalMinutes += minutes;
+              }
+            }
+          }
+        }
+      }
+      return { numCourses, numModules, numLessons, totalMinutes };
+    }
+
+    function minutesToHrsMin(mins) {
+      const m = Math.max(0, Math.round(mins));
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      return h ? `${h}h ${r}m` : `${r}m`;
+    }
+
+    function getCourse(courseId) {
+      return state.programme.courses.find(c => c.id === courseId) || null;
+    }
+
+    function getModule(moduleId) {
+      for (const course of state.programme.courses) {
+        const mod = (course.modules || []).find(m => m.id === moduleId);
+        if (mod) return { course, module: mod };
+      }
+      return null;
+    }
+
+    function getLesson(lessonId) {
+      for (const course of state.programme.courses) {
+        for (const module of (course.modules || [])) {
+          const lesson = (module.lessons || []).find(l => l.id === lessonId);
+          if (lesson) return { course, module, lesson };
+        }
+      }
+      return null;
+    }
+
+    function createCourse() {
+      return {
+        id: generateId('course'),
+        title: '',
+        description: '',
+        modules: []
+      };
+    }
+
+    function createModule() {
+      return {
+        id: generateId('module'),
+        title: '',
+        lessons: []
+      };
+    }
+
+    function createLesson() {
+      return {
+        id: generateId('lesson'),
+        title: '',
+        description: '',
+        durationMinutes: 0,
+        resources: ''
+      };
+    }
+
+    function renderStats() {
+      const { numCourses, numModules, numLessons, totalMinutes } = computeStats();
+      const stats = document.getElementById('stats');
+      stats.innerHTML = `
+        <div class="stat"><div class="num">${numCourses}</div><div class="lbl">Courses</div></div>
+        <div class="stat"><div class="num">${numModules}</div><div class="lbl">Modules</div></div>
+        <div class="stat"><div class="num">${numLessons}</div><div class="lbl">Lessons</div></div>
+        <div class="stat"><div class="num">${minutesToHrsMin(totalMinutes)}</div><div class="lbl">Total Time</div></div>
+      `;
+    }
+
+    function render() {
+      document.getElementById('programme-title').value = state.programme.title || '';
+      document.getElementById('programme-description').value = state.programme.description || '';
+
+      const container = document.getElementById('courses-container');
+
+      const courseBlocks = state.programme.courses.map(course => {
+        const modules = (course.modules || []).map(module => {
+          const lessons = (module.lessons || []).map(lesson => `
+            <div class="card" data-lesson-id="${lesson.id}">
+              <div class="title-row">
+                <div class="grow">
+                  <input type="text" class="lesson-title" placeholder="Lesson title" value="${escapeHtml(lesson.title || '')}" />
+                </div>
+                <input type="number" class="lesson-duration" min="0" step="5" style="width:110px" placeholder="Minutes" value="${Number(lesson.durationMinutes || 0)}" />
+                <button class="ghost-btn delete-lesson" title="Delete lesson">Remove</button>
+              </div>
+              <div class="spacer"></div>
+              <div class="row">
+                <label>Description</label>
+                <textarea class="lesson-description" placeholder="Key points and activities">${escapeHtml(lesson.description || '')}</textarea>
+              </div>
+              <div class="row">
+                <label>Resources</label>
+                <textarea class="lesson-resources" placeholder="Links, readings, materials">${escapeHtml(lesson.resources || '')}</textarea>
+              </div>
+            </div>
+          `).join('');
+
+          return `
+            <div class="card" data-module-id="${module.id}">
+              <div class="title-row">
+                <div class="grow">
+                  <input type="text" class="module-title" placeholder="Module title" value="${escapeHtml(module.title || '')}" />
+                </div>
+                <button class="ghost-btn add-lesson">+ Lesson</button>
+                <button class="ghost-btn delete-module">Remove</button>
+              </div>
+              <div class="spacer"></div>
+              <div class="lessons">${lessons || ''}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card" data-course-id="${course.id}">
+            <div class="title-row">
+              <div class="grow">
+                <input type="text" class="course-title" placeholder="Course title" value="${escapeHtml(course.title || '')}" />
+              </div>
+              <button class="ghost-btn add-module">+ Module</button>
+              <button class="ghost-btn delete-course">Remove</button>
+            </div>
+            <div class="spacer"></div>
+            <div class="row">
+              <label>About</label>
+              <textarea class="course-description" placeholder="Who is this for? What will learners achieve?">${escapeHtml(course.description || '')}</textarea>
+            </div>
+            <div class="modules">${modules || ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = courseBlocks || `<div class="muted small">No courses yet. Click "+ Add Course" to start building.</div>`;
+
+      renderStats();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    // Event wiring
+    document.getElementById('btn-add-course').addEventListener('click', () => {
+      state.programme.courses.push(createCourse());
+      render();
+      save();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (!confirm('Clear all data? This cannot be undone.')) return;
+      state.programme = { id: generateId('programme'), title: '', description: '', courses: [] };
+      save();
+      render();
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const data = JSON.stringify(state.programme, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeTitle = (state.programme.title || 'programme').replace(/[^a-z0-9-_]+/gi, '-').replace(/-+/g, '-');
+      a.href = url;
+      a.download = `${safeTitle}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        if (!obj || typeof obj !== 'object') throw new Error('Invalid JSON');
+        if (!Array.isArray(obj.courses)) obj.courses = [];
+        state.programme = Object.assign({ id: generateId('programme'), title: '', description: '', courses: [] }, obj);
+        render();
+        save();
+      } catch (err) {
+        alert('Import failed: ' + (err && err.message ? err.message : String(err)));
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('programme-title').addEventListener('input', (e) => {
+      state.programme.title = e.target.value;
+      save();
+    });
+    document.getElementById('programme-description').addEventListener('input', (e) => {
+      state.programme.description = e.target.value;
+      save();
+    });
+
+    // Delegated events inside courses container
+    document.getElementById('courses-container').addEventListener('click', (e) => {
+      const target = e.target;
+
+      if (target.classList.contains('delete-course')) {
+        const courseEl = target.closest('[data-course-id]');
+        if (!courseEl) return;
+        const id = courseEl.getAttribute('data-course-id');
+        state.programme.courses = state.programme.courses.filter(c => c.id !== id);
+        render();
+        save();
+        return;
+      }
+
+      if (target.classList.contains('add-module')) {
+        const courseEl = target.closest('[data-course-id]');
+        if (!courseEl) return;
+        const course = getCourse(courseEl.getAttribute('data-course-id'));
+        if (!course.modules) course.modules = [];
+        course.modules.push(createModule());
+        render();
+        save();
+        return;
+      }
+
+      if (target.classList.contains('delete-module')) {
+        const modEl = target.closest('[data-module-id]');
+        if (!modEl) return;
+        const moduleId = modEl.getAttribute('data-module-id');
+        for (const course of state.programme.courses) {
+          if (!Array.isArray(course.modules)) continue;
+          const before = course.modules.length;
+          course.modules = course.modules.filter(m => m.id !== moduleId);
+          if (course.modules.length !== before) break;
+        }
+        render();
+        save();
+        return;
+      }
+
+      if (target.classList.contains('add-lesson')) {
+        const modEl = target.closest('[data-module-id]');
+        if (!modEl) return;
+        const moduleId = modEl.getAttribute('data-module-id');
+        const found = getModule(moduleId);
+        if (!found) return;
+        if (!found.module.lessons) found.module.lessons = [];
+        found.module.lessons.push(createLesson());
+        render();
+        save();
+        return;
+      }
+
+      if (target.classList.contains('delete-lesson')) {
+        const lessonEl = target.closest('[data-lesson-id]');
+        if (!lessonEl) return;
+        const lessonId = lessonEl.getAttribute('data-lesson-id');
+        for (const course of state.programme.courses) {
+          for (const module of (course.modules || [])) {
+            const before = (module.lessons || []).length;
+            module.lessons = (module.lessons || []).filter(l => l.id !== lessonId);
+            if ((module.lessons || []).length !== before) {
+              render();
+              save();
+              return;
+            }
+          }
+        }
+      }
+    });
+
+    document.getElementById('courses-container').addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.classList.contains('course-title')) {
+        const wrap = el.closest('[data-course-id]');
+        if (!wrap) return;
+        const course = getCourse(wrap.getAttribute('data-course-id'));
+        if (!course) return;
+        course.title = el.value;
+        save();
+        return;
+      }
+      if (el.classList.contains('course-description')) {
+        const wrap = el.closest('[data-course-id]');
+        if (!wrap) return;
+        const course = getCourse(wrap.getAttribute('data-course-id'));
+        if (!course) return;
+        course.description = el.value;
+        save();
+        return;
+      }
+      if (el.classList.contains('module-title')) {
+        const wrap = el.closest('[data-module-id]');
+        if (!wrap) return;
+        const found = getModule(wrap.getAttribute('data-module-id'));
+        if (!found) return;
+        found.module.title = el.value;
+        save();
+        return;
+      }
+      if (el.classList.contains('lesson-title')) {
+        const wrap = el.closest('[data-lesson-id]');
+        if (!wrap) return;
+        const found = getLesson(wrap.getAttribute('data-lesson-id'));
+        if (!found) return;
+        found.lesson.title = el.value;
+        save();
+        return;
+      }
+      if (el.classList.contains('lesson-duration')) {
+        const wrap = el.closest('[data-lesson-id]');
+        if (!wrap) return;
+        const found = getLesson(wrap.getAttribute('data-lesson-id'));
+        if (!found) return;
+        const num = Number(el.value || 0);
+        found.lesson.durationMinutes = Number.isFinite(num) && num >= 0 ? num : 0;
+        save();
+        renderStats();
+        return;
+      }
+      if (el.classList.contains('lesson-description')) {
+        const wrap = el.closest('[data-lesson-id]');
+        if (!wrap) return;
+        const found = getLesson(wrap.getAttribute('data-lesson-id'));
+        if (!found) return;
+        found.lesson.description = el.value;
+        save();
+        return;
+      }
+      if (el.classList.contains('lesson-resources')) {
+        const wrap = el.closest('[data-lesson-id]');
+        if (!wrap) return;
+        const found = getLesson(wrap.getAttribute('data-lesson-id'));
+        if (!found) return;
+        found.lesson.resources = el.value;
+        save();
+        return;
+      }
+    });
+
+    // Init
+    load();
+    render();
+  </script>
+</body>
+</html>
