@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progressive Educational Game</title>
+  <style>
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid #1e293b; background: #0b1220; position: sticky; top: 0;
+}
+.screen { max-width: 920px; margin: 24px auto; padding: 0 16px; }
+
+.btn { cursor: pointer; padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; background: #1f2937; color: #e2e8f0; }
+.btn:hover { background: #273244; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: #2563eb; border-color: #1d4ed8; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-text { background: transparent; border-color: transparent; color: #93c5fd; }
+.btn-text:hover { text-decoration: underline; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+.level {
+  border: 1px solid #334155; background: #111827; padding: 16px; border-radius: 12px;
+}
+.level h3 { margin: 0 0 6px; }
+.level .meta { font-size: .9rem; color: #94a3b8; margin-bottom: 8px; }
+.level .locked { color: #f87171; }
+.level .unlocked { color: #4ade80; }
+
+.quiz-header { display: flex; align-items: baseline; gap: 12px; }
+.question { margin: 16px 0; font-size: 1.15rem; }
+.answers { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.answer {
+  border: 1px solid #334155; background: #111827; padding: 12px; border-radius: 12px; cursor: pointer;
+}
+.answer:hover { background: #0f1a2b; }
+.answer.correct { outline: 2px solid #22c55e; }
+.answer.incorrect { outline: 2px solid #ef4444; }
+
+.results { text-align: center; }
+.results h2 { margin-top: 8px; }
+.results p { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Progressive Educational Game</h1>
+    <button id="resetProgress" class="btn btn-text" title="Reset progress">Reset</button>
+  </header>
+
+  <main id="screen" class="screen"></main>
+
+  <template id="tpl-home">
+    <section class="home">
+      <p>Advance from Stage 1 to Stage 5 by mastering each stage.</p>
+      <div id="levels" class="levels"></div>
+    </section>
+  </template>
+
+  <template id="tpl-quiz">
+    <section class="quiz">
+      <div class="quiz-header">
+        <h2 id="quizLevel"></h2>
+        <div class="progress"><span id="progressText"></span></div>
+      </div>
+      <div id="questionText" class="question"></div>
+      <ul id="answers" class="answers"></ul>
+      <div class="actions">
+        <button id="nextBtn" class="btn" disabled>Next</button>
+        <button id="quitBtn" class="btn btn-text">Quit</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-results">
+    <section class="results">
+      <h2>Level Complete</h2>
+      <p id="resultsSummary"></p>
+      <div class="actions">
+        <button id="retryBtn" class="btn">Retry Level</button>
+        <button id="homeBtn" class="btn btn-primary">Back to Levels</button>
+      </div>
+    </section>
+  </template>
+
+  <script>
+// Inline app.js for single-file deploy
+var LEVELS = [
+  { id: 1, title: "Stage 1", requiredScore: 3, total: 5, bank: "stage1" },
+  { id: 2, title: "Stage 2", requiredScore: 3, total: 5, bank: "stage2" },
+  { id: 3, title: "Stage 3", requiredScore: 3, total: 5, bank: "stage3" },
+  { id: 4, title: "Stage 4", requiredScore: 3, total: 5, bank: "stage4" },
+  { id: 5, title: "Stage 5", requiredScore: 3, total: 5, bank: "stage5" }
+];
+
+var QUESTION_BANKS = {
+  stage1: [
+    { q: "2 + 2 = ?", choices: ["3", "4", "5", "22"], correctIdx: 1 },
+    { q: "Which is a fruit?", choices: ["Carrot", "Apple", "Celery", "Potato"], correctIdx: 1 },
+    { q: "Sun rises in the …", choices: ["North", "South", "East", "West"], correctIdx: 2 },
+    { q: "Color of the sky on a clear day", choices: ["Green", "Blue", "Red", "Yellow"], correctIdx: 1 },
+    { q: "Which is an even number?", choices: ["3", "5", "8", "9"], correctIdx: 2 }
+  ],
+  stage2: [
+    { q: "5 x 6 = ?", choices: ["11", "30", "56", "65"], correctIdx: 1 },
+    { q: "Capital of France?", choices: ["Berlin", "Paris", "Rome", "Madrid"], correctIdx: 1 },
+    { q: "Square root of 81?", choices: ["8", "9", "7", "6"], correctIdx: 1 },
+    { q: "Mammal: ", choices: ["Shark", "Frog", "Eagle", "Dolphin"], correctIdx: 3 },
+    { q: "Prime number:", choices: ["9", "12", "17", "21"], correctIdx: 2 }
+  ],
+  stage3: [
+    { q: "Derivative of x^2?", choices: ["x", "2x", "x^3", "2"], correctIdx: 1 },
+    { q: "H2O is:", choices: ["Oxygen", "Hydrogen", "Water", "Salt"], correctIdx: 2 },
+    { q: "Si unit of force:", choices: ["Newton", "Pascal", "Joule", "Watt"], correctIdx: 0 },
+    { q: "Area of circle (r):", choices: ["2πr", "πr^2", "πd", "r^2"], correctIdx: 1 },
+    { q: "Who wrote '1984'?", choices: ["Orwell", "Huxley", "Tolkien", "Austen"], correctIdx: 0 }
+  ],
+  stage4: [
+    { q: "Solve for x: 3x + 2 = 11", choices: ["3", "2", "11", "9"], correctIdx: 0 },
+    { q: "Largest planet in our solar system?", choices: ["Earth", "Mars", "Jupiter", "Venus"], correctIdx: 2 },
+    { q: "Binary of decimal 5?", choices: ["100", "101", "110", "111"], correctIdx: 1 },
+    { q: "Opposite of 'ancient'?", choices: ["Old", "Archaic", "Modern", "Historic"], correctIdx: 2 },
+    { q: "25% of 60 = ?", choices: ["12", "15", "18", "20"], correctIdx: 1 }
+  ],
+  stage5: [
+    { q: "d/dx[sin(x)] = ?", choices: ["sin(x)", "cos(x)", "-sin(x)", "-cos(x)"], correctIdx: 1 },
+    { q: "Chemical symbol for Gold", choices: ["Ag", "Au", "Gd", "Go"], correctIdx: 1 },
+    { q: "Right triangle triple:", choices: ["3-4-6", "5-12-13", "7-8-10", "8-15-18"], correctIdx: 1 },
+    { q: "Speed of light ≈ ? km/s", choices: ["150,000", "250,000", "300,000", "450,000"], correctIdx: 2 },
+    { q: "Who painted the Mona Lisa?", choices: ["Van Gogh", "Picasso", "Da Vinci", "Rembrandt"], correctIdx: 2 }
+  ]
+};
+
+var STORAGE_KEY = "eduGameProgress:v1";
+
+function getProgress() {
+  try {
+    var raw = window.localStorage ? localStorage.getItem(STORAGE_KEY) : null;
+    return raw ? JSON.parse(raw) : { unlockedLevel: 1, bestScores: {} };
+  } catch (e) {
+    return { unlockedLevel: 1, bestScores: {} };
+  }
+}
+
+function saveProgress(progress) {
+  try {
+    if (window.localStorage) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+  } catch (e) {
+    // Ignore storage errors (incognito or restricted hosts)
+  }
+}
+
+function resetProgress() {
+  saveProgress({ unlockedLevel: 1, bestScores: {} });
+}
+
+function shuffle(array) {
+  var a = array.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i];
+    a[i] = a[j];
+    a[j] = tmp;
+  }
+  return a;
+}
+
+function render(templateId) {
+  var root = document.getElementById('screen');
+  var tpl = document.getElementById(templateId);
+  root.innerHTML = '';
+  root.appendChild(tpl.content.cloneNode(true));
+}
+
+function renderHome() {
+  render('tpl-home');
+  var progress = getProgress();
+  var levelsEl = document.getElementById('levels');
+
+  LEVELS.forEach(function(level) {
+    var isUnlocked = progress.unlockedLevel >= level.id;
+    var card = document.createElement('div');
+    card.className = 'level';
+
+    var title = document.createElement('h3');
+    title.textContent = level.title;
+
+    var meta = document.createElement('div');
+    var best = (progress.bestScores[level.id] !== undefined && progress.bestScores[level.id] !== null)
+      ? progress.bestScores[level.id]
+      : 0;
+    meta.className = 'meta';
+    meta.textContent = 'Best score: ' + best + '/' + level.total;
+
+    var status = document.createElement('div');
+    status.className = 'meta ' + (isUnlocked ? 'unlocked' : 'locked');
+    status.textContent = isUnlocked ? 'Unlocked' : 'Locked';
+
+    var startBtn = document.createElement('button');
+    startBtn.className = 'btn btn-primary';
+    startBtn.textContent = isUnlocked ? 'Start' : 'Locked';
+    startBtn.disabled = !isUnlocked;
+    startBtn.addEventListener('click', function() { startLevel(level); });
+
+    card.appendChild(title);
+    card.appendChild(meta);
+    card.appendChild(status);
+    card.appendChild(startBtn);
+
+    levelsEl.appendChild(card);
+  });
+}
+
+function startLevel(level) {
+  var qs = shuffle(QUESTION_BANKS[level.bank]).slice(0, level.total);
+  var state = {
+    level: level,
+    questions: qs,
+    currentIndex: 0,
+    correctCount: 0,
+    answered: false
+  };
+  renderQuiz(state);
+}
+
+function renderQuiz(state) {
+  render('tpl-quiz');
+  var question = state.questions[state.currentIndex];
+
+  document.getElementById('quizLevel').textContent = state.level.title;
+  document.getElementById('progressText').textContent = (state.currentIndex + 1) + ' / ' + state.level.total;
+  document.getElementById('questionText').textContent = question.q;
+
+  var answersEl = document.getElementById('answers');
+  answersEl.innerHTML = '';
+
+  // shuffle answers preserving correct index mapping
+  var indexedChoices = question.choices.map(function(text, idx) { return { text: text, idx: idx }; });
+  var shuffledChoices = shuffle(indexedChoices);
+
+  shuffledChoices.forEach(function(choice) {
+    var text = choice.text; var idx = choice.idx;
+    var li = document.createElement('li');
+    li.className = 'answer';
+    li.textContent = text;
+    li.tabIndex = 0;
+
+    li.addEventListener('click', function() { onAnswer(idx); });
+    li.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.keyCode === 13) onAnswer(idx); });
+
+    answersEl.appendChild(li);
+  });
+
+  var nextBtn = document.getElementById('nextBtn');
+  var quitBtn = document.getElementById('quitBtn');
+  nextBtn.disabled = !state.answered;
+
+  nextBtn.addEventListener('click', function() {
+    if (!state.answered) return;
+    state.currentIndex += 1;
+    if (state.currentIndex >= state.level.total) {
+      return showResults(state);
+    }
+    state.answered = false;
+    renderQuiz(state);
+  });
+
+  quitBtn.addEventListener('click', function() { renderHome(); });
+
+  function onAnswer(selectedIdx) {
+    if (state.answered) return;
+    state.answered = true;
+
+    var correctIdx = state.questions[state.currentIndex].correctIdx;
+    var items = Array.prototype.slice.call(answersEl.querySelectorAll('.answer'));
+
+    items.forEach(function(item, index) {
+      var choiceOriginalIdx = shuffledChoices[index].idx;
+      var isCorrect = choiceOriginalIdx === correctIdx;
+      if (isCorrect) item.classList.add('correct');
+      if (!isCorrect && choiceOriginalIdx === selectedIdx) item.classList.add('incorrect');
+    });
+
+    if (selectedIdx === correctIdx) state.correctCount += 1;
+    nextBtn.disabled = false;
+  }
+}
+
+function showResults(state) {
+  render('tpl-results');
+  var progress = getProgress();
+
+  var passed = state.correctCount >= state.level.requiredScore;
+  var summary = 'You scored ' + state.correctCount + '/' + state.level.total + '. ' + (passed ? 'Great job!' : 'Try again.');
+
+  document.getElementById('resultsSummary').textContent = summary;
+
+  var prevBest = (progress.bestScores[state.level.id] !== undefined && progress.bestScores[state.level.id] !== null)
+    ? progress.bestScores[state.level.id]
+    : 0;
+  if (state.correctCount > prevBest) {
+    progress.bestScores[state.level.id] = state.correctCount;
+  }
+  if (passed && progress.unlockedLevel < state.level.id + 1) {
+    progress.unlockedLevel = state.level.id + 1;
+  }
+  saveProgress(progress);
+
+  document.getElementById('retryBtn').addEventListener('click', function() { startLevel(state.level); });
+  document.getElementById('homeBtn').addEventListener('click', renderHome);
+}
+
+function main() {
+  var resetBtn = document.getElementById('resetProgress');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function() {
+      resetProgress();
+      renderHome();
+    });
+  }
+  renderHome();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', main);
+} else {
+  main();
+}
+  </script>
+</body>
+</html>
