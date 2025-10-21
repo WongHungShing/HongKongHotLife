@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: #0f172a;
+  color: #e2e8f0;
+}
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid #1e293b; background: #0b1220; position: sticky; top: 0;
+}
+.screen { max-width: 920px; margin: 24px auto; padding: 0 16px; }
+
+.btn { cursor: pointer; padding: 10px 14px; border-radius: 10px; border: 1px solid #334155; background: #1f2937; color: #e2e8f0; }
+.btn:hover { background: #273244; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: #2563eb; border-color: #1d4ed8; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-text { background: transparent; border-color: transparent; color: #93c5fd; }
+.btn-text:hover { text-decoration: underline; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+.level {
+  border: 1px solid #334155; background: #111827; padding: 16px; border-radius: 12px;
+}
+.level h3 { margin: 0 0 6px; }
+.level .meta { font-size: .9rem; color: #94a3b8; margin-bottom: 8px; }
+.level .locked { color: #f87171; }
+.level .unlocked { color: #4ade80; }
+
+.quiz-header { display: flex; align-items: baseline; gap: 12px; }
+.question { margin: 16px 0; font-size: 1.15rem; }
+.answers { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.answer {
+  border: 1px solid #334155; background: #111827; padding: 12px; border-radius: 12px; cursor: pointer;
+}
+.answer:hover { background: #0f1a2b; }
+.answer.correct { outline: 2px solid #22c55e; }
+.answer.incorrect { outline: 2px solid #ef4444; }
+
+.results { text-align: center; }
+.results h2 { margin-top: 8px; }
+.results p { color: #cbd5e1; }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Progressive Educational Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Progressive Educational Game</h1>
+    <button id="resetProgress" class="btn btn-text" title="Reset progress">Reset</button>
+  </header>
+
+  <main id="screen" class="screen"></main>
+
+  <template id="tpl-home">
+    <section class="home">
+      <p>Advance from easy to hard by mastering each level.</p>
+      <div id="levels" class="levels"></div>
+    </section>
+  </template>
+
+  <template id="tpl-quiz">
+    <section class="quiz">
+      <div class="quiz-header">
+        <h2 id="quizLevel"></h2>
+        <div class="progress"><span id="progressText"></span></div>
+      </div>
+      <div id="questionText" class="question"></div>
+      <ul id="answers" class="answers"></ul>
+      <div class="actions">
+        <button id="nextBtn" class="btn" disabled>Next</button>
+        <button id="quitBtn" class="btn btn-text">Quit</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-results">
+    <section class="results">
+      <h2>Level Complete</h2>
+      <p id="resultsSummary"></p>
+      <div class="actions">
+        <button id="retryBtn" class="btn">Retry Level</button>
+        <button id="homeBtn" class="btn btn-primary">Back to Levels</button>
+      </div>
+    </section>
+  </template>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
