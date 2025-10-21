@@ -61,7 +61,7 @@ body {
 
   <template id="tpl-home">
     <section class="home">
-      <p>Advance from easy to hard by mastering each level.</p>
+      <p>Advance from Stage 1 to Stage 5 by mastering each stage.</p>
       <div id="levels" class="levels"></div>
     </section>
   </template>
@@ -95,32 +95,48 @@ body {
   <script>
 // Inline app.js for single-file deploy
 var LEVELS = [
-  { id: 1, title: "Level 1: Easy", requiredScore: 3, total: 5, difficulty: "easy" },
-  { id: 2, title: "Level 2: Medium", requiredScore: 3, total: 5, difficulty: "medium" },
-  { id: 3, title: "Level 3: Hard", requiredScore: 3, total: 5, difficulty: "hard" }
+  { id: 1, title: "Stage 1", requiredScore: 3, total: 5, bank: "stage1" },
+  { id: 2, title: "Stage 2", requiredScore: 3, total: 5, bank: "stage2" },
+  { id: 3, title: "Stage 3", requiredScore: 3, total: 5, bank: "stage3" },
+  { id: 4, title: "Stage 4", requiredScore: 3, total: 5, bank: "stage4" },
+  { id: 5, title: "Stage 5", requiredScore: 3, total: 5, bank: "stage5" }
 ];
 
-var SAMPLE_QUESTIONS = {
-  easy: [
+var QUESTION_BANKS = {
+  stage1: [
     { q: "2 + 2 = ?", choices: ["3", "4", "5", "22"], correctIdx: 1 },
     { q: "Which is a fruit?", choices: ["Carrot", "Apple", "Celery", "Potato"], correctIdx: 1 },
     { q: "Sun rises in the …", choices: ["North", "South", "East", "West"], correctIdx: 2 },
     { q: "Color of the sky on a clear day", choices: ["Green", "Blue", "Red", "Yellow"], correctIdx: 1 },
     { q: "Which is an even number?", choices: ["3", "5", "8", "9"], correctIdx: 2 }
   ],
-  medium: [
+  stage2: [
     { q: "5 x 6 = ?", choices: ["11", "30", "56", "65"], correctIdx: 1 },
     { q: "Capital of France?", choices: ["Berlin", "Paris", "Rome", "Madrid"], correctIdx: 1 },
     { q: "Square root of 81?", choices: ["8", "9", "7", "6"], correctIdx: 1 },
     { q: "Mammal: ", choices: ["Shark", "Frog", "Eagle", "Dolphin"], correctIdx: 3 },
     { q: "Prime number:", choices: ["9", "12", "17", "21"], correctIdx: 2 }
   ],
-  hard: [
+  stage3: [
     { q: "Derivative of x^2?", choices: ["x", "2x", "x^3", "2"], correctIdx: 1 },
     { q: "H2O is:", choices: ["Oxygen", "Hydrogen", "Water", "Salt"], correctIdx: 2 },
     { q: "Si unit of force:", choices: ["Newton", "Pascal", "Joule", "Watt"], correctIdx: 0 },
     { q: "Area of circle (r):", choices: ["2πr", "πr^2", "πd", "r^2"], correctIdx: 1 },
     { q: "Who wrote '1984'?", choices: ["Orwell", "Huxley", "Tolkien", "Austen"], correctIdx: 0 }
+  ],
+  stage4: [
+    { q: "Solve for x: 3x + 2 = 11", choices: ["3", "2", "11", "9"], correctIdx: 0 },
+    { q: "Largest planet in our solar system?", choices: ["Earth", "Mars", "Jupiter", "Venus"], correctIdx: 2 },
+    { q: "Binary of decimal 5?", choices: ["100", "101", "110", "111"], correctIdx: 1 },
+    { q: "Opposite of 'ancient'?", choices: ["Old", "Archaic", "Modern", "Historic"], correctIdx: 2 },
+    { q: "25% of 60 = ?", choices: ["12", "15", "18", "20"], correctIdx: 1 }
+  ],
+  stage5: [
+    { q: "d/dx[sin(x)] = ?", choices: ["sin(x)", "cos(x)", "-sin(x)", "-cos(x)"], correctIdx: 1 },
+    { q: "Chemical symbol for Gold", choices: ["Ag", "Au", "Gd", "Go"], correctIdx: 1 },
+    { q: "Right triangle triple:", choices: ["3-4-6", "5-12-13", "7-8-10", "8-15-18"], correctIdx: 1 },
+    { q: "Speed of light ≈ ? km/s", choices: ["150,000", "250,000", "300,000", "450,000"], correctIdx: 2 },
+    { q: "Who painted the Mona Lisa?", choices: ["Van Gogh", "Picasso", "Da Vinci", "Rembrandt"], correctIdx: 2 }
   ]
 };
 
@@ -207,7 +223,7 @@ function renderHome() {
 }
 
 function startLevel(level) {
-  var qs = shuffle(SAMPLE_QUESTIONS[level.difficulty]).slice(0, level.total);
+  var qs = shuffle(QUESTION_BANKS[level.bank]).slice(0, level.total);
   var state = {
     level: level,
     questions: qs,
