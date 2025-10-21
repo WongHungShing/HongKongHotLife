@@ -34,7 +34,7 @@ function getProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : { unlockedLevel: 1, bestScores: {} };
-  } catch {
+  } catch (e) {
     return { unlockedLevel: 1, bestScores: {} };
   }
 }
@@ -77,7 +77,9 @@ function renderHome() {
     title.textContent = level.title;
 
     const meta = document.createElement('div');
-    const best = progress.bestScores[level.id] ?? 0;
+    const best = (progress.bestScores[level.id] !== undefined && progress.bestScores[level.id] !== null)
+      ? progress.bestScores[level.id]
+      : 0;
     meta.className = 'meta';
     meta.textContent = `Best score: ${best}/${level.total}`;
 
@@ -134,7 +136,7 @@ function renderQuiz(state) {
     li.tabIndex = 0;
 
     li.addEventListener('click', () => onAnswer(idx));
-    li.addEventListener('keypress', (e) => { if (e.key === 'Enter') onAnswer(idx); });
+    li.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.keyCode === 13) onAnswer(idx); });
 
     answersEl.appendChild(li);
   });
@@ -183,7 +185,9 @@ function showResults(state) {
 
   document.getElementById('resultsSummary').textContent = summary;
 
-  const prevBest = progress.bestScores[state.level.id] ?? 0;
+  const prevBest = (progress.bestScores[state.level.id] !== undefined && progress.bestScores[state.level.id] !== null)
+    ? progress.bestScores[state.level.id]
+    : 0;
   if (state.correctCount > prevBest) {
     progress.bestScores[state.level.id] = state.correctCount;
   }
@@ -204,4 +208,8 @@ function main() {
   renderHome();
 }
 
-window.addEventListener('DOMContentLoaded', main);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', main);
+} else {
+  main();
+}
